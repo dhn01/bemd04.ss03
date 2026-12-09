@@ -1,5 +1,6 @@
 package com.example.productservice.exceptions;
 
+import feign.FeignException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -44,6 +45,19 @@ public class GlobalExceptionHandlers {
                                 HttpStatus.BAD_REQUEST.value(),
                                 errors,
                                 "Data failed"
+                        )
+                );
+    }
+
+    @ExceptionHandler(FeignException.class)
+    public ResponseEntity<?> handleFeignException(FeignException ex) {
+        return ResponseEntity
+                .status(ex.status())
+                .body(
+                        ApiResponseError.createError(
+                                ex.status(),
+                                ex.contentUTF8(),
+                                ex.getMessage()
                         )
                 );
     }

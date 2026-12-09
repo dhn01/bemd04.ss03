@@ -1,8 +1,11 @@
 package com.example.orderservice.services.impl;
 
+import com.example.orderservice.clients.ProductClient;
 import com.example.orderservice.dto.req.OrderRequestDTO;
 import com.example.orderservice.dto.res.OrderResponseDTO;
+import com.example.orderservice.dto.res.ProductRes;
 import com.example.orderservice.entities.Order;
+import com.example.orderservice.exceptions.QuantityNotEnoughException;
 import com.example.orderservice.exceptions.ResourceNotFoundException;
 import com.example.orderservice.repositories.OrderRepository;
 import com.example.orderservice.services.OrderService;
@@ -12,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -20,19 +22,19 @@ import java.time.LocalDateTime;
 public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
     private final OrderMapper orderMapper;
+    private final ProductClient productClient;
 
     @Override
     @Transactional
     public OrderResponseDTO create(OrderRequestDTO request) {
 
-        BigDecimal productPrice = getProductPrice(request.getProductId());
+        ProductRes product = productClient.findById(request.getProductId());
 
-        BigDecimal totalAmount = productPrice.multiply(
-                BigDecimal.valueOf(request.getQuantity())
-        );
-
+        if (product.getStockQuantity() < request.getQuantity()) {
+            throw new QuantityNotEnoughException("Stock Quantity Not Enough");
+        }
         Order order = orderMapper.toOrder(request);
-
+        order.setTotalAmount(product.getPrice().multiply(BigDecimal.valueOf(request.getQuantity())));
         Order savedOrder = orderRepository.save(order);
 
         return orderMapper.toOrderResponseDTO(savedOrder);
@@ -47,9 +49,5 @@ public class OrderServiceImpl implements OrderService {
                         )
                 );
         return orderMapper.toOrderResponseDTO(order);
-    }
-
-    private BigDecimal getProductPrice(Long productId) {
-        return new BigDecimal("100000");
     }
 }

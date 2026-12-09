@@ -9,6 +9,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
+import java.time.LocalDateTime;
+
 @Mapper(componentModel = "spring")
 public interface OrderMapper {
 
@@ -16,10 +18,12 @@ public interface OrderMapper {
 
     @Mapping(target="orderStatus", ignore = true)
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "totalAmount", ignore = true)
     Order toOrder(OrderRequestDTO orderRequestDTO);
 
     @AfterMapping
-    default void afterMapping(@MappingTarget Order order) {
+    default void afterMapping(@MappingTarget Order order, OrderRequestDTO orderRequestDTO) {
         order.setOrderStatus(OrderStatus.PENDING);
+        order.setOrderDate(LocalDateTime.now());
     }
 }

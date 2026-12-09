@@ -26,5 +26,16 @@ eureka:
     fetch-registry: true
     service-url:
       defaultZone: http://localhost:8761/eureka/
-#    healthcheck:
-#      enabled: true
+    healthcheck:
+      enabled: true
+  instance:
+    prefer-ip-address: true
+# cấu hình về actuator health checker
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
