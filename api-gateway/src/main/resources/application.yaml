@@ -18,7 +18,25 @@ spring:
               filters:
                 - AddRequestHeader=X-Source, gateway
                 - AddResponseHeader=X-Handled-By, edge-gateway
+                - RewritePath=/v1/customer-api/(?<seg>.*), /api/v1/customers/${seg}
+            - id: order-service-route
+              uri:
+                lb:OrderService
+              predicates:
+                - Path=/api/v1/orders/**
+              filters:
+                - AddRequestHeader=X-Source, gateway
+                - AddResponseHeader=X-Handled-By, edge-gateway
                 - RewritePath=/v1/order-api/(?<seg>.*), /api/v1/orders/${seg}
+            - id: product-service-route
+              uri:
+                lb:ProductService
+              predicates:
+                - Path=/api/v1/products/**
+              filters:
+                - AddRequestHeader=X-Source, gateway
+                - AddResponseHeader=X-Handled-By, edge-gateway
+                - RewritePath=/v1/product-api/(?<seg>.*), /api/v1/products/${seg}
 server:
   port: 8080
 eureka:
