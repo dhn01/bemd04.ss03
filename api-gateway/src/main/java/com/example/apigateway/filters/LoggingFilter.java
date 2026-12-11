@@ -18,6 +18,13 @@ public class LoggingFilter implements GatewayFilter, Ordered {
         log.info("Incoming request to: {}", exchange.getRequest().getURI().getPath());
         long startTime = System.currentTimeMillis();
         ServerHttpRequest request = exchange.getRequest();
+        ServerHttpResponse response = exchange.getResponse();
+
+        response.getHeaders().add(
+                "X-System-Name",
+                "Api-Gateway-System"
+        );
+
         return chain.filter(exchange)
                 .doOnError(throwable -> {
                     long duration = System.currentTimeMillis() - startTime;

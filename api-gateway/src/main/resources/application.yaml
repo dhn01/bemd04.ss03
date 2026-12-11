@@ -15,6 +15,10 @@ spring:
                 lb:CustomerService
               predicates:
                 - Path=/api/v1/customers/**
+              filters:
+                - AddRequestHeader=X-Source, gateway
+                - AddResponseHeader=X-Handled-By, edge-gateway
+                - RewritePath=/v1/order-api/(?<seg>.*), /api/v1/orders/${seg}
 server:
   port: 8080
 eureka:
