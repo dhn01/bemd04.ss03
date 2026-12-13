@@ -36,7 +36,6 @@ public class LoggingFilter implements GatewayFilter, Ordered {
                 })
                 .doFinally(signalType -> {
                     long duration = System.currentTimeMillis() - startTime;
-                    ServerHttpResponse response = exchange.getResponse();
 
                     log.info("<<< [POST-FILTER] Outgoing Resposne: {} {} | Status: {} | Time: {} ms",
                             request.getMethod(),
